@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delver of Secrets - Flip Probability Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0284c7 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            padding: 25px;
+        }
+
+        h1 {
+            color: #075985;
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+            font-style: italic;
+            font-size: 0.95em;
+        }
+
+        .section {
+            margin-bottom: 20px;
+            padding: 18px;
+            background: #f0f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #0369a1;
+        }
+
+        .section h2 {
+            color: #075985;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #bae6fd;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .row .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(3, 105, 161, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 15px;
+        }
+
+        .result-card h3 {
+            color: #075985;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+
+        .flip-probability {
+            font-size: 2.8em;
+            font-weight: bold;
+            color: #0284c7;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .breakdown {
+            background: #f0f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0f2fe;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .breakdown-label {
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .breakdown-value {
+            color: #075985;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 15px;
+        }
+
+        .info-box {
+            background: #dbeafe;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            border-left: 4px solid #38bdf8;
+        }
+
+        .info-box p {
+            color: #075985;
+            line-height: 1.5;
+            font-size: 0.95em;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #64748b;
+            font-size: 0.9em;
+            border-top: 2px solid #e0f2fe;
+        }
+
+        .footer p {
+            margin-bottom: 8px;
+        }
+
+        .footer a {
+            color: #0369a1;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .footer a:hover {
+            color: #0284c7;
+            text-decoration: underline;
+        }
+
+        .youtube-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #dbeafe;
+            padding: 8px 16px;
+            border-radius: 6px;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .youtube-link:hover {
+            background: #bae6fd;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .subtitle {
+                font-size: 0.85em;
+            }
+
+            .section {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .section h2 {
+                font-size: 1.1em;
+                margin-bottom: 12px;
+            }
+
+            .row {
+                flex-direction: column;
+            }
+
+            .row .input-group {
+                min-width: 100%;
+            }
+
+            .flip-probability {
+                font-size: 2em;
+            }
+
+            .chart-container {
+                height: 220px;
+            }
+
+            button {
+                font-size: 15px;
+                padding: 12px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container {
+                max-width: 750px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 <span style="color: #0284c7;">Delver of Secrets</span></h1>
+        <p class="subtitle">Flip Probability Calculator for Transformation Analysis</p>
+
+        <div class="info-box" style="margin-bottom: 25px; background: #f0f9ff; border-color: #38bdf8;">
+            <p style="margin-bottom: 10px;"><strong>Purpose:</strong></p>
+            <p style="font-size: 0.9em; line-height: 1.6; margin-bottom: 15px;">
+                This calculator computes the <strong>expected probability</strong> that <em>Delver of Secrets</em> 
+                transforms into <em>Insectile Aberration</em> based on deck composition, game state parameters, 
+                and whether <em>Brainstorm</em> is available for library manipulation.
+            </p>
+            
+            <p style="margin-bottom: 8px;"><strong>How to use:</strong></p>
+            <p style="font-size: 0.9em; line-height: 1.6;">
+                Enter the game state parameters at the snapshot when <em>Delver of Secrets</em>' triggered ability 
+                is <strong>on the stack, at the beginning of your upkeep</strong>.
+            </p>
+            <p style="font-size: 0.85em; margin-top: 10px; color: #0369a1;">
+                <em>💡 Tip: If you're the player, include your hand information for exact probabilities. If you're the opponent, use estimated deck composition and visible cards for expected values.</em>
+            </p>
+        </div>
+
+        <div class="section">
+            <h2>1. Basic Configuration</h2>
+            <div class="input-group">
+                <label for="perspective">Your Perspective</label>
+                <select id="perspective" onchange="updateFormVisibility()">
+                    <option value="">-- Select --</option>
+                    <option value="player">Player (Delver pilot)</option>
+                    <option value="opponent">Opponent (observing)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>2. <span id="deckLabel">Deck Composition</span></h2>
+            <div class="row">
+                <div class="input-group">
+                    <label for="totalSpells" id="labelS">Total Spells (S)</label>
+                    <input type="number" id="totalSpells" min="0" max="60" value="32">
+                </div>
+                <div class="input-group">
+                    <label for="totalNonSpells" id="labelN">Total Non-Spells (N)</label>
+                    <input type="number" id="totalNonSpells" min="0" max="60" value="28">
+                </div>
+                <div class="input-group">
+                    <label for="totalBrainstorms" id="labelB">Total Brainstorms (B)</label>
+                    <input type="number" id="totalBrainstorms" min="0" max="4" value="4">
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>3. Game State (Public Information)</h2>
+            <div class="row">
+                <div class="input-group">
+                    <label for="visibleSpells">Visible Spells (S<sub>vis</sub>)</label>
+                    <input type="number" id="visibleSpells" min="0" max="60" value="0">
+                </div>
+                <div class="input-group">
+                    <label for="visibleNonSpells">Visible Non-Spells (N<sub>vis</sub>)</label>
+                    <input type="number" id="visibleNonSpells" min="0" max="60" value="2">
+                </div>
+                <div class="input-group">
+                    <label for="visibleBrainstorms">Visible Brainstorms (B<sub>vis</sub>)</label>
+                    <input type="number" id="visibleBrainstorms" min="0" max="4" value="0">
+                </div>
+            </div>
+            <div class="row">
+                <div class="input-group">
+                    <label for="cardsInLibrary">Cards in Library (d)</label>
+                    <input type="number" id="cardsInLibrary" min="0" max="60" value="53">
+                </div>
+                <div class="input-group">
+                    <label for="handSize">Cards in Hand (h)</label>
+                    <input type="number" id="handSize" min="0" max="20" value="5">
+                </div>
+            </div>
+        </div>
+
+        <div class="section hidden" id="playerSection">
+            <h2>4. Your Hand (Private Information)</h2>
+            <div class="input-group">
+                <label for="hasBrainstorm">Do you have Brainstorm in hand?</label>
+                <select id="hasBrainstorm" onchange="updateBrainstormFields()">
+                    <option value="">-- Select --</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                </select>
+            </div>
+            <div class="row">
+                <div class="input-group">
+                    <label for="spellsInHand">Spells in Hand (x)</label>
+                    <input type="number" id="spellsInHand" min="0" max="20" value="2">
+                </div>
+                <div class="input-group hidden" id="brainstormCountGroup">
+                    <label for="brainstormsInHand">Brainstorms in Hand (b)</label>
+                    <input type="number" id="brainstormsInHand" min="1" max="4" value="1">
+                </div>
+            </div>
+        </div>
+
+        <button onclick="calculate()">Calculate Probabilities</button>
+
+        <div class="results" id="results">
+            <div class="result-card">
+                <h3>📊 Results</h3>
+                <div id="flipProbabilityDisplay"></div>
+                <div id="breakdownDisplay"></div>
+                <div class="info-box" id="infoBox"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Created by <strong style="color: #0369a1;">Hypergeomancer</strong></p>
+            <p style="font-size: 0.9em; margin-bottom: 12px;">
+                Based on the paper <em>"Probability of Transforming Delver of Secrets:<br>A Pauper Format Case Study"</em>
+            </p>
+            <a href="https://youtu.be/9bD-Ghp6GsU" target="_blank" rel="noopener noreferrer" class="youtube-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+                Watch Video Explanation
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function updateFormVisibility() {
+            const perspective = document.getElementById('perspective').value;
+            const playerSection = document.getElementById('playerSection');
+            const deckLabel = document.getElementById('deckLabel');
+            const labelS = document.getElementById('labelS');
+            const labelN = document.getElementById('labelN');
+            const labelB = document.getElementById('labelB');
+            
+            if (perspective === 'player') {
+                playerSection.classList.remove('hidden');
+                deckLabel.textContent = 'Deck Composition';
+                labelS.textContent = 'Total Spells (S)';
+                labelN.textContent = 'Total Non-Spells (N)';
+                labelB.textContent = 'Total Brainstorms (B)';
+            } else if (perspective === 'opponent') {
+                playerSection.classList.add('hidden');
+                deckLabel.textContent = 'Estimated Deck Composition';
+                labelS.textContent = 'Estimated Spells (S)';
+                labelN.textContent = 'Estimated Non-Spells (N)';
+                labelB.textContent = 'Estimated Brainstorms (B)';
+            } else {
+                playerSection.classList.add('hidden');
+                deckLabel.textContent = 'Deck Composition';
+                labelS.textContent = 'Total Spells (S)';
+                labelN.textContent = 'Total Non-Spells (N)';
+                labelB.textContent = 'Total Brainstorms (B)';
+            }
+        }
+
+        function updateBrainstormFields() {
+            const hasBrainstorm = document.getElementById('hasBrainstorm').value;
+            const brainstormCountGroup = document.getElementById('brainstormCountGroup');
+            
+            if (hasBrainstorm === 'yes') {
+                brainstormCountGroup.classList.remove('hidden');
+            } else {
+                brainstormCountGroup.classList.add('hidden');
+            }
+        }
+
+        function binomial(n, k) {
+            if (k < 0 || k > n) return 0;
+            if (k === 0 || k === n) return 1;
+            
+            let result = 1;
+            for (let i = 1; i <= k; i++) {
+                result *= (n - i + 1) / i;
+            }
+            return result;
+        }
+
+        function calculateNaturalFlip(S, Svis, x, d) {
+            return (S - Svis - x) / d;
+        }
+
+        function calculateBrainstormFlip(S, Svis, x, d) {
+            if (x >= 2) {
+                return 1.0;
+            } else {
+                const nonSpells = d - (S - Svis - 1);
+                return 1 - (binomial(nonSpells, 3) / binomial(d, 3));
+            }
+        }
+
+        function calculateExpectedNaturalFlip(S, Svis, N, Nvis, B, Bvis, h, d) {
+            const unseenSpells = S - Svis;
+            const unseenNonSpells = N - Nvis;
+            const unseenBrainstorms = B - Bvis;
+            
+            const numerator = unseenSpells - h * (unseenSpells - unseenBrainstorms) / (unseenSpells + unseenNonSpells - unseenBrainstorms);
+            return numerator / d;
+        }
+
+        function calculateExpectedBrainstormFlip(S, Svis, N, Nvis, B, Bvis, h, d) {
+            const unseenTotal = S - Svis + N - Nvis;
+            const unseenBrainstorms = B - Bvis;
+            const unseenNonBrainstorms = unseenTotal - unseenBrainstorms;
+            
+            const denomWithB = binomial(unseenTotal, h);
+            const denomWithoutB = binomial(unseenNonBrainstorms, h);
+            const denom = denomWithB - denomWithoutB;
+            
+            if (denom === 0) return 0;
+            
+            const numerator = binomial(unseenBrainstorms, 1) * 
+                            binomial(N - Nvis, h - 1) * 
+                            binomial(d - S + Svis + 1, 3);
+            
+            return 1 - (numerator / (denom * binomial(d, 3)));
+        }
+
+        function calculateExpectedTotalFlip(S, Svis, N, Nvis, B, Bvis, h, d) {
+            const unseenTotal = S - Svis + N - Nvis;
+            const unseenBrainstorms = B - Bvis;
+            
+            const probNoBrainstorm = binomial(unseenTotal - unseenBrainstorms, h) / binomial(unseenTotal, h);
+            const probHasBrainstorm = 1 - probNoBrainstorm;
+            
+            const probNaturalFlip = calculateExpectedNaturalFlip(S, Svis, N, Nvis, B, Bvis, h, d);
+            const probBrainstormFlip = calculateExpectedBrainstormFlip(S, Svis, N, Nvis, B, Bvis, h, d);
+            
+            return {
+                total: probNoBrainstorm * probNaturalFlip + probHasBrainstorm * probBrainstormFlip,
+                probNoBrainstorm,
+                probHasBrainstorm,
+                probNaturalFlip,
+                probBrainstormFlip
+            };
+        }
+
+        function calculate() {
+            const perspective = document.getElementById('perspective').value;
+            
+            if (!perspective) {
+                alert('Please select your perspective!');
+                return;
+            }
+            
+            const S = parseInt(document.getElementById('totalSpells').value);
+            const N = parseInt(document.getElementById('totalNonSpells').value);
+            const B = parseInt(document.getElementById('totalBrainstorms').value);
+            const Svis = parseInt(document.getElementById('visibleSpells').value);
+            const Nvis = parseInt(document.getElementById('visibleNonSpells').value);
+            const Bvis = parseInt(document.getElementById('visibleBrainstorms').value);
+            const d = parseInt(document.getElementById('cardsInLibrary').value);
+            const h = parseInt(document.getElementById('handSize').value);
+            
+            if (S + N !== 60) {
+                alert('Total spells + non-spells must equal 60!');
+                return;
+            }
+            
+            if (B > S) {
+                alert('Brainstorms cannot exceed total spells!');
+                return;
+            }
+            
+            if (Svis > S || Nvis > N || Bvis > B) {
+                alert('Visible cards cannot exceed total cards!');
+                return;
+            }
+            
+            const resultsDiv = document.getElementById('results');
+            const flipProbabilityDisplay = document.getElementById('flipProbabilityDisplay');
+            const breakdownDisplay = document.getElementById('breakdownDisplay');
+            const infoBox = document.getElementById('infoBox');
+            
+            resultsDiv.classList.add('show');
+            
+            if (perspective === 'player') {
+                const hasBrainstorm = document.getElementById('hasBrainstorm').value;
+                
+                if (!hasBrainstorm) {
+                    alert('Please indicate if you have Brainstorm in hand!');
+                    return;
+                }
+                
+                const x = parseInt(document.getElementById('spellsInHand').value);
+                
+                if (x > h) {
+                    alert('Spells in hand cannot exceed hand size!');
+                    return;
+                }
+                
+                let flipProb;
+                
+                if (hasBrainstorm === 'no') {
+                    flipProb = calculateNaturalFlip(S, Svis, x, d);
+                    
+                    flipProbabilityDisplay.innerHTML = `
+                        <p style="text-align: center; color: #64748b; margin-bottom: 8px; font-size: 0.95em;">Natural Flip Probability</p>
+                        <div class="flip-probability">${(flipProb * 100).toFixed(2)}%</div>
+                    `;
+                    
+                    breakdownDisplay.innerHTML = `
+                        <div class="breakdown">
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Spells in library</span>
+                                <span class="breakdown-value">${S - Svis - x}</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Cards in library</span>
+                                <span class="breakdown-value">${d}</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span class="breakdown-label">Formula</span>
+                                <span class="breakdown-value">(S - S<sub>vis</sub> - x) / d</span>
+                            </div>
+                        </div>
+                    `;
+                    
+                    infoBox.innerHTML = `<p><strong>Natural Flip:</strong> The probability is based on the proportion of instants and sorceries remaining in your library.</p>`;
+                    
+                } else {
+                    const b = parseInt(document.getElementById('brainstormsInHand').value);
+                    
+                    if (b > x) {
+                        alert('Brainstorms in hand cannot exceed total spells in hand!');
+                        return;
+                    }
+                    
+                    flipProb = calculateBrainstormFlip(S, Svis, x, d);
+                    
+                    flipProbabilityDisplay.innerHTML = `
+                        <p style="text-align: center; color: #64748b; margin-bottom: 8px; font-size: 0.95em;">Brainstorm Flip Probability</p>
+                        <div class="flip-probability">${(flipProb * 100).toFixed(2)}%</div>
+                    `;
+                    
+                    if (x >= 2) {
+                        breakdownDisplay.innerHTML = `
+                            <div class="breakdown">
+                                <div class="breakdown-item">
+                                    <span class="breakdown-label">Other spells in hand</span>
+                                    <span class="breakdown-value">${x - b}</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span class="breakdown-label">Result</span>
+                                    <span class="breakdown-value">Guaranteed flip (100%)</span>
+                                </div>
+                            </div>
+                        `;
+                        infoBox.innerHTML = `<p><strong>Guaranteed Flip:</strong> You have at least one other instant or sorcery to put on top of your library after resolving Brainstorm.</p>`;
+                    } else {
+                        const nonSpells = d - (S - Svis - 1);
+                        breakdownDisplay.innerHTML = `
+                            <div class="breakdown">
+                                <div class="breakdown-item">
+                                    <span class="breakdown-label">Non-spells in library</span>
+                                    <span class="breakdown-value">${nonSpells}</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span class="breakdown-label">Cards in library</span>
+                                    <span class="breakdown-value">${d}</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span class="breakdown-label">Probability of drawing ≥1 spell</span>
+                                    <span class="breakdown-value">${(flipProb * 100).toFixed(2)}%</span>
+                                </div>
+                            </div>
+                        `;
+                        infoBox.innerHTML = `<p><strong>Probabilistic Flip:</strong> You need to draw at least one instant or sorcery among the three cards from Brainstorm to guarantee the flip.</p>`;
+                    }
+                }
+                
+            } else {
+                const result = calculateExpectedTotalFlip(S, Svis, N, Nvis, B, Bvis, h, d);
+                
+                flipProbabilityDisplay.innerHTML = `
+                    <p style="text-align: center; color: #64748b; margin-bottom: 8px; font-size: 0.95em;">Expected Flip Probability</p>
+                    <div class="flip-probability">${(result.total * 100).toFixed(2)}%</div>
+                `;
+                
+                breakdownDisplay.innerHTML = `
+                    <div class="breakdown">
+                        <div class="breakdown-item">
+                            <span class="breakdown-label">P(no Brainstorm in hand)</span>
+                            <span class="breakdown-value">${(result.probNoBrainstorm * 100).toFixed(2)}%</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span class="breakdown-label">→ Expected natural flip</span>
+                            <span class="breakdown-value">${(result.probNaturalFlip * 100).toFixed(2)}%</span>
+                        </div>
+                        <div class="breakdown-item" style="border-top: 2px solid #bae6fd; margin-top: 8px; padding-top: 8px;">
+                            <span class="breakdown-label">P(Brainstorm in hand)</span>
+                            <span class="breakdown-value">${(result.probHasBrainstorm * 100).toFixed(2)}%</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span class="breakdown-label">→ Expected Brainstorm flip</span>
+                            <span class="breakdown-value">${(result.probBrainstormFlip * 100).toFixed(2)}%</span>
+                        </div>
+                        <div class="breakdown-item" style="border-top: 2px solid #0284c7; margin-top: 8px; padding-top: 8px; font-weight: 700;">
+                            <span class="breakdown-label">Total probability</span>
+                            <span class="breakdown-value">${(result.total * 100).toFixed(2)}%</span>
+                        </div>
+                    </div>
+                `;
+                
+                infoBox.innerHTML = `<p><strong>Expected Probability:</strong> This estimate accounts for both the possibility of a natural flip and the player having Brainstorm in hand, using only publicly observable information. The calculation is independent of hand size.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
